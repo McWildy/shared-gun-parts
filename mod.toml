@@ -1,0 +1,7 @@
+name = "Shared Gun Parts"
+version = "0.2.1"
+author = "McWildy"
+description = "Jason and Lucia share gun attachments and colors. Change a gun on one and it changes on the other."
+library = "libshared_gun_parts.so"
+abi = "1.6"
+enabled = false

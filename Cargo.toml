@@ -1,0 +1,20 @@
+[package]
+name = "shared-gun-parts"
+version = "0.2.1"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+name = "shared_gun_parts"
+crate-type = ["cdylib"]
+
+[dependencies]
+# PengVIn's mod SDK (MIT), vendored so the build doesn't depend on a PengVIn version.
+pengvin-mod = { path = "crates/pengvin-mod" }
+
+[profile.release]
+strip = true
+lto = true
+
+[workspace]
