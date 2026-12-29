@@ -389,3 +389,46 @@ fn real_guns_end_up_the_same() {
     assert_eq!(w.refused, 0);
     println!("{compared} guns match after {} changes", w.made);
 }
+
+/// One gun with two variants in the same slot, the first or second one chosen.
+fn two_variants(second: bool, parts: Vec<Node>) -> Vec<Node> {
+    let a = Node { children: parts, ..leaf(50, VARIANT, !second) };
+    vec![Node { children: vec![a, leaf(50, 3, second)], ..leaf(9, GUN, false) }]
+}
+
+fn chosen(side: &[Node]) -> Vec<u32> {
+    side[0].children.iter().filter(|v| v.fitted).map(|v| v.item).collect()
+}
+
+#[test]
+fn own_variants_stay_but_parts_are_shared() {
+    let mut world = World::new(two_variants(false, vec![leaf(OPTIC, 7, true)]), two_variants(true, vec![]));
+    world.sync.own_variants = true;
+    world.run();
+    assert_eq!((chosen(&world.jason), chosen(&world.lucia)), (vec![VARIANT], vec![3]));
+    assert!(world.lucia[0].children[0].children.iter().any(|p| p.item == 7 && p.fitted));
+    assert!(world.sync.settled(world.now) && !world.sync.stuck());
+    // Switched back on: one choice for both again.
+    world.sync.own_variants = false;
+    world.run();
+    assert_eq!(chosen(&world.lucia), vec![VARIANT]);
+}
+
+#[test]
+fn a_new_variant_arrives_without_replacing_the_choice() {
+    let mut world = World::new(two_variants(true, vec![]), gun(vec![]));
+    world.sync.own_variants = true;
+    world.run();
+    assert_eq!(world.lucia[0].children.len(), 2);
+    assert_eq!((chosen(&world.jason), chosen(&world.lucia)), (vec![3], vec![VARIANT]));
+    assert!(world.sync.settled(world.now));
+}
+
+#[test]
+fn a_gun_without_a_variant_still_gets_one() {
+    let bare = vec![Node { children: vec![], ..leaf(9, GUN, false) }];
+    let mut world = World::new(two_variants(true, vec![]), bare);
+    world.sync.own_variants = true;
+    world.run();
+    assert_eq!(chosen(&world.lucia), vec![3]);
+}

@@ -57,6 +57,8 @@ type Place = (u32, u32, u32);
 
 #[derive(Default)]
 pub struct Sync {
+    /// Leave the variant each character chose in the locker alone.
+    pub own_variants: bool,
     seen: Option<(Vec<Node>, Vec<Node>)>,
     changed_at: u64,
     acted: bool,
@@ -187,6 +189,13 @@ impl Sync {
             if own_j.is_empty() || own_l.is_empty() {
                 self.agreed.insert(place, BTreeSet::new());
                 self.leader.insert(place, if own_l.is_empty() { Who::Jason } else { Who::Lucia });
+                continue;
+            }
+            // A gun that has no variant chosen yet still gets one.
+            if variant == 0 && self.own_variants && !fit_j.is_empty() && !fit_l.is_empty() {
+                self.leader.remove(&place);
+                self.before.remove(&place);
+                self.tries.retain(|(at, _, _, action), _| *at != place || (missing && *action == Action::Add));
                 continue;
             }
             if fit_j == fit_l {

@@ -1,5 +1,5 @@
 name = "Shared Gun Parts"
-version = "0.2.1"
+version = "0.3.0"
 author = "McWildy"
 description = "Jason and Lucia share gun attachments and colors. Change a gun on one and it changes on the other."
 library = "libshared_gun_parts.so"

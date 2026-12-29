@@ -8,7 +8,12 @@ Jason and Lucia share the attachments, colors and variants of every gun they bot
 - What one of them fits, takes off or recolors changes on the other's gun a few seconds later. The latest change wins.
 - **The first time, Jason's look is used wherever their guns differ.** Lucia's colors in those places are replaced.
 
-Which guns they own, ammo and hiding guns from the trunk are left alone. The switch is under **Settings > PengVIn > Mods**. There are no hotkeys.
+Which guns they own, ammo and hiding guns from the trunk are left alone.
+
+Two switches under **Settings > PengVIn > Mods**, no hotkeys:
+
+- **Share attachments and colors:** turns the whole mod on or off.
+- **Share gun management:** also copies which variant of a gun is chosen in the locker. Turn it off to let each keep their own choice.
 
 ## Good to know
 

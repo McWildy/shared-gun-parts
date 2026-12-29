@@ -36,6 +36,7 @@ struct GunParts {
     host: Host,
     started: Instant,
     enabled: OnceLock<ConfigId>,
+    management: OnceLock<ConfigId>,
     state: Mutex<State>,
 }
 
@@ -100,6 +101,7 @@ impl GunParts {
         let jason = Side::read(self.host, JASON, &mut state.colors)?;
         let lucia = Side::read(self.host, LUCIA, &mut state.colors)?;
         let now = u64::try_from(self.started.elapsed().as_millis()).unwrap_or(u64::MAX);
+        state.sync.own_variants = !self.management.get().is_some_and(|id| self.host.config().get_bool(*id));
         let changes = state.sync.step(now, &jason.guns, &lucia.guns);
         for text in std::mem::take(&mut state.sync.gave_up) {
             self.say(&text);
@@ -146,7 +148,7 @@ impl GunParts {
 
 impl NativeMod for GunParts {
     fn init(host: Host) -> Result<Self, String> {
-        Ok(Self { host, started: Instant::now(), enabled: OnceLock::new(), state: Mutex::default() })
+        Ok(Self { host, started: Instant::now(), enabled: OnceLock::new(), management: OnceLock::new(), state: Mutex::default() })
     }
 
     fn register(&self, host: Host) -> Result<(), String> {
@@ -162,7 +164,19 @@ impl NativeMod for GunParts {
             )
             .ok_or("failed to register 'share_parts'")?;
         let _ = self.enabled.set(enabled);
-        self.say("0.2.1 ready");
+        let management = host
+            .config()
+            .register_bool(
+                "share_management",
+                "Share gun management",
+                "Also copy which variant of a gun is chosen in the locker. Off: each keeps their own choice.",
+                true,
+                None,
+                1,
+            )
+            .ok_or("failed to register 'share_management'")?;
+        let _ = self.management.set(management);
+        self.say("0.3.0 ready");
         Ok(())
     }
 

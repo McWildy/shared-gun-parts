@@ -8,7 +8,7 @@ version = "0.2.3"
 
 [[package]]
 name = "shared-gun-parts"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "pengvin-mod",
 ]
